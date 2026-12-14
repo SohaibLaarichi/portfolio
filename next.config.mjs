@@ -6,6 +6,20 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2678400,
   },
+  async redirects() {
+    return [
+      {
+        source: "/projects",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/projects/:slug((?!.*\\.).*)",
+        destination: "/",
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {

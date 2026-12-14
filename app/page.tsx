@@ -1,388 +1,606 @@
-"use client"
-
-import Link from "next/link"
-import { useLanguage } from "@/hooks/use-language"
-import Hero from "@/components/hero"
-import DevOpsTerminal from "@/components/devops-terminal"
-import EngineeringBlueprint from "@/components/engineering-blueprint"
-import HealthTechFlow from "@/components/healthtech-flow"
-import About from "@/components/about"
-import Skills from "@/components/skills"
-import Experience from "@/components/experience"
-import Projects from "@/components/projects"
-import Education from "@/components/education"
-import Certificates from "@/components/certificates"
-import Volunteering from "@/components/volunteering"
-import Contact from "@/components/contact"
-import Footer from "@/components/footer"
-import SectionTitle from "@/components/section-title"
-import { CommandMenu } from "@/components/command-menu"
-import { MobileNavDock } from "@/components/mobile-nav-dock"
-import PdfViewerModal from "@/components/pdf-viewer-modal"
-import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { ArrowUp, Menu, X, Download, Moon, Sun, Search, Eye } from "lucide-react"
-import { useTheme } from "next-themes"
-import { track } from "@vercel/analytics"
+import Image from "next/image"
+import {
+  ArrowDownRight,
+  ArrowUp,
+  ArrowUpRight,
+  CalendarCheck,
+  Download,
+  Github,
+  ImageIcon,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react"
+import { PortfolioNav } from "@/components/portfolio-nav"
+import { Reveal } from "@/components/reveal"
+import { cvData, type ProjectItem } from "@/lib/cv-data"
 
 export default function Home() {
-  const { lang, toggleLanguage } = useLanguage()
-  const [showScrollTop, setShowScrollTop] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [commandMenuOpen, setCommandMenuOpen] = useState(false)
-  const [pdfViewerOpen, setPdfViewerOpen] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [activeSection, setActiveSection] = useState("hero")
-  const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme()
+  const {
+    header,
+    about,
+    projects,
+    experiences,
+    skills,
+    education,
+    certifications,
+    languages,
+    contact,
+  } = cvData
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 500)
-      
-      // Calculer la progression de scroll
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight
-      const progress = (window.scrollY / totalHeight) * 100
-      setScrollProgress(Math.min(progress, 100))
-      
-      // Détecter la section active
-      const sections = ['hero', 'projects', 'experience', 'skills', 'about', 'education', 'certificates', 'volunteering', 'contact']
-      for (const section of sections) {
-        const element = document.getElementById(section)
-        if (element) {
-          const rect = element.getBoundingClientRect()
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            setActiveSection(section)
-            break
-          }
-        }
-      }
-    }
-
-    handleScroll()
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-      setMobileMenuOpen(false)
-    }
-  }
-
-  const navigationItems = [
-    { id: "hero", label: lang === "fr" ? "Accueil" : "Home" },
-    { id: "projects", label: lang === "fr" ? "Études de cas" : "Case studies" },
-    { id: "experience", label: lang === "fr" ? "Expérience" : "Experience" },
-    { id: "skills", label: lang === "fr" ? "Compétences" : "Skills" },
-    { id: "about", label: lang === "fr" ? "À propos" : "About" },
-    { id: "contact", label: lang === "fr" ? "Contact" : "Contact" },
-  ]
+  const featuredProject: ProjectItem | undefined = projects.find((project) => project.featured)
+  const secondaryProjects: ProjectItem[] = projects.filter((project) => !project.featured)
 
   return (
-    <>
+    <div className="min-h-screen bg-background text-foreground">
       <a href="#main-content" className="skip-link">
-        {lang === "fr" ? "Aller au contenu" : "Skip to content"}
+        Aller au contenu principal
       </a>
-      <main id="main-content" className="min-h-screen overflow-x-clip bg-background text-foreground">
-        {/* Indicateur de progression de scroll */}
-        <motion.div
-          className="fixed top-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-accent via-foreground to-accent z-50"
-          style={{ scaleX: scrollProgress / 100 }}
-          initial={{ scaleX: 0 }}
-          transition={{ duration: 0.1 }}
-        />
 
-      {/* Navigation */}
-      <nav
-        aria-label={lang === "fr" ? "Navigation principale" : "Main navigation"}
-        className="sticky top-0 z-50 border-b border-stroke bg-background/80 backdrop-blur-2xl transition-colors"
-      >
-        <div className="max-w-6xl mx-auto px-6 py-3">
-          <div className="flex justify-between items-center">
-            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-              <Link href="#" className="group inline-flex items-center gap-3 text-sm font-bold text-foreground transition-colors hover:text-accent">
-                <span className="grid h-9 w-9 place-items-center rounded-full border border-stroke-hi bg-surface text-xs font-semibold text-foreground shadow-xs group-hover:border-accent transition-colors">
-                  LS
-                </span>
-                <span className="hidden sm:inline tracking-tight font-semibold">Sohaib LAARICHI</span>
-              </Link>
-            </motion.div>
+      <PortfolioNav cvUrl={header.cvUrl} />
 
-            {/* Navigation Desktop */}
-            <div className="hidden lg:flex items-center gap-1 rounded-full border border-stroke bg-surface/75 p-1 backdrop-blur-xl shadow-xs">
-              {navigationItems.map((item) => (
-                <motion.button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={activeSection === item.id ? "page" : undefined}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                    activeSection === item.id
-                      ? "bg-foreground text-background font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
+      <main id="main-content" className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
+        {/* Hero Section */}
+        <section
+          aria-labelledby="hero-title"
+          className="relative border-b border-border py-14 sm:py-20 lg:py-24"
+        >
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-6 lg:col-span-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                {header.degree}
+              </div>
+
+              <div className="space-y-3">
+                <h1
+                  id="hero-title"
+                  className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
                 >
-                  {item.label}
-                </motion.button>
-              ))}
+                  {header.name.toUpperCase()}
+                </h1>
+                <p className="text-lg font-semibold text-accent sm:text-xl">
+                  {header.title}
+                </p>
+                <p className="max-w-[60ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  {header.tagline}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  {header.city}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <CalendarCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  {header.availability}
+                </span>
+              </div>
+
+              <div className="space-y-4 pt-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href="#projets"
+                    className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-all hover:bg-accent-hover active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    Découvrir mes projets
+                    <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={header.cvUrl}
+                    download="CV_Sohaib_LaarichiFR.pdf"
+                    className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-accent/40 hover:text-accent active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Télécharger mon CV
+                  </a>
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    Me contacter
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-5 text-sm text-muted-foreground">
+                  <a
+                    href={contact.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Github className="h-4 w-4" aria-hidden="true" />
+                    GitHub
+                  </a>
+                  <a
+                    href={contact.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Linkedin className="h-4 w-4" aria-hidden="true" />
+                    LinkedIn
+                  </a>
+                </div>
+              </div>
             </div>
 
-            {/* Boutons d'action */}
-            <div className="flex items-center gap-2">
-              {/* Trigger Command Palette ⌘K */}
-              <motion.button
-                onClick={() => setCommandMenuOpen(true)}
-                type="button"
-                aria-label="Ouvrir la palette de commandes (Cmd+K)"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-stroke bg-surface px-3 py-1.5 text-xs text-muted-foreground hover:border-stroke-hi hover:text-foreground backdrop-blur-xl transition-all"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-              >
-                <Search size={13} className="text-accent" />
-                <span className="hidden xl:inline text-[11px] font-medium">{lang === "fr" ? "Recherche" : "Search"}</span>
-                <kbd className="inline-flex items-center gap-0.5 rounded-md border border-stroke bg-card/60 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-muted-foreground shadow-2xs">
-                  <span className="text-[10px]">⌘</span>K
-                </kbd>
-              </motion.button>
-
-              {/* Bouton télécharger CV */}
-              <motion.a
-                href={lang === "fr" ? "/CV_Sohaib_LaarichiFR.pdf" : "/CV_Sohaib_Laarichi_EN.pdf"}
-                download={lang === "fr" ? "CV_Sohaib_LaarichiFR.pdf" : "CV_Sohaib_Laarichi_EN.pdf"}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => track("resume_downloaded", { language: lang, location: "navigation" })}
-                className="hidden md:flex nowotch-btn text-xs font-semibold py-2 px-4.5"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-              >
-                <Download size={14} />
-                <span>{lang === "fr" ? "CV" : "Resume"}</span>
-              </motion.a>
-
-              {/* Toggle thème */}
-              <motion.button
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                aria-label="Changer le thème"
-                className="grid h-9 w-9 place-items-center rounded-full border border-stroke bg-surface hover:bg-surface-2 hover:border-stroke-hi text-foreground transition-all"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {mounted ? (
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={theme === "dark" ? "sun" : "moon"}
-                      initial={{ rotate: -90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: 90, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: "easeInOut" }}
-                    >
-                      {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-                    </motion.div>
-                  </AnimatePresence>
-                ) : (
-                  <div className="w-[16px] h-[16px]" />
-                )}
-              </motion.button>
-
-              {/* Toggle langue */}
-              <motion.button
-                onClick={toggleLanguage}
-                className="min-h-9 rounded-full border border-stroke bg-surface px-3 py-1 font-mono text-xs font-bold text-foreground hover:bg-surface-2 hover:border-stroke-hi transition-all"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5 }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {lang === "fr" ? "EN" : "FR"}
-              </motion.button>
-
-              {/* Menu mobile */}
-              <motion.button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-navigation"
-                className="grid h-9 w-9 place-items-center rounded-full border border-stroke bg-surface hover:bg-surface-2 lg:hidden text-foreground"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-              </motion.button>
+            <div className="flex justify-start lg:col-span-4 lg:justify-end">
+              <div className="w-full max-w-[260px] rounded-2xl border border-border bg-surface p-3 shadow-[0_4px_20px_rgba(15,23,42,0.05)] sm:max-w-[280px]">
+                <div className="aspect-square w-full overflow-hidden rounded-xl bg-surface-muted">
+                  <Image
+                    src={header.photo}
+                    alt="Portrait de Sohaib Laarichi"
+                    width={560}
+                    height={560}
+                    sizes="(min-width: 1024px) 280px, 260px"
+                    priority
+                    unoptimized
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between px-1 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">Full Stack Engineer</span>
+                  <span>Java · Spring · React</span>
+                </div>
+              </div>
             </div>
           </div>
+        </section>
 
-          {/* Menu mobile */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                id="mobile-navigation"
-                className="lg:hidden mt-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-3 shadow-2xl backdrop-blur-2xl"
-                initial={{ opacity: 0, height: 0, scale: 0.98 }}
-                animate={{ opacity: 1, height: "auto", scale: 1 }}
-                exit={{ opacity: 0, height: 0, scale: 0.98 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-              >
-                {/* Mobile Search trigger */}
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    setCommandMenuOpen(true)
-                  }}
-                  type="button"
-                  className="mb-2 flex w-full items-center justify-between rounded-xl border border-primary/20 bg-primary/10 px-3.5 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
-                >
-                  <span className="flex items-center gap-2">
-                    <Search size={15} />
-                    <span>{lang === "fr" ? "Recherche rapide & Commandes" : "Quick Search & Commands"}</span>
-                  </span>
-                  <kbd className="rounded border border-primary/30 bg-background/80 px-1.5 py-0.5 font-mono text-[10px]">
-                    ⌘K
-                  </kbd>
-                </button>
+        {/* Projets */}
+        <section id="projets" aria-labelledby="projets-title" className="border-b border-border py-16 sm:py-20">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+                  Réalisations
+                </p>
+                <h2 id="projets-title" className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  Projets sélectionnés
+                </h2>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Projets d’ingénierie et réalisations en entreprise.
+              </p>
+            </div>
+          </Reveal>
 
-                <div className="space-y-1">
-                  {navigationItems.map((item) => (
-                    <motion.button
-                      key={item.id}
-                      onClick={() => scrollToSection(item.id)}
-                      aria-current={activeSection === item.id ? "page" : undefined}
-                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
-                        activeSection === item.id 
-                          ? "bg-primary text-primary-foreground font-bold shadow-md shadow-primary/20" 
-                          : "hover:bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <span>{item.label}</span>
-                      {activeSection === item.id && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                      )}
-                    </motion.button>
-                  ))}
-
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/60">
-                    <button
-                      onClick={() => {
-                        setMobileMenuOpen(false)
-                        setPdfViewerOpen(true)
-                      }}
-                      type="button"
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-border/70 bg-card px-3 py-2 text-xs font-bold text-foreground hover:border-primary/40"
-                    >
-                      <Eye size={14} className="text-primary" />
-                      <span>{lang === "fr" ? "Aperçu CV" : "Preview CV"}</span>
-                    </button>
-
-                    <a
-                      href={lang === "fr" ? "/CV_Sohaib_LaarichiFR.pdf" : "/CV_Sohaib_Laarichi_EN.pdf"}
-                      download={lang === "fr" ? "CV_Sohaib_LaarichiFR.pdf" : "CV_Sohaib_Laarichi_EN.pdf"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"
-                    >
-                      <Download size={14} />
-                      <span>{lang === "fr" ? "Télécharger" : "Download"}</span>
-                    </a>
+          <div className="mt-10 space-y-6">
+            {/* Grande carte pour le projet principal */}
+            {featuredProject && (
+              <Reveal>
+                <article className="rounded-xl border border-border bg-surface p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all hover:border-accent/30 hover:shadow-md sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+                      {featuredProject.category}
+                    </span>
                   </div>
-                </div>
-              </motion.div>
+
+                  <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:gap-10">
+                    <div className="space-y-3 lg:col-span-5">
+                      <h3 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                        {featuredProject.name}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                        {featuredProject.summary}
+                      </p>
+                      <p className="pt-1 text-sm text-muted-foreground">
+                        <span className="font-semibold text-foreground">Problématique : </span>
+                        {featuredProject.problem}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
+                      <div>
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                          Contribution personnelle
+                        </h4>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {featuredProject.contribution}
+                        </p>
+                      </div>
+
+                      <ul
+                        className="flex flex-wrap gap-2 border-t border-border pt-4"
+                        aria-label={`Technologies de ${featuredProject.name}`}
+                      >
+                        {featuredProject.technologies.map((tech) => (
+                          <li
+                            key={tech}
+                            className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground"
+                          >
+                            {tech}
+                          </li>
+                        ))}
+                      </ul>
+
+                      {featuredProject.placeholderNote && (
+                        <div className="flex items-center gap-2.5 rounded-lg border border-dashed border-border bg-background/60 px-3.5 py-2.5 text-xs text-muted-foreground">
+                          <ImageIcon className="h-4 w-4 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+                          <span>{featuredProject.placeholderNote}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
             )}
-          </AnimatePresence>
-        </div>
-      </nav>
 
-      {/* Sections */}
-      <div id="hero">
-        <Hero />
-      </div>
-      <div id="projects">
-        <Projects />
-      </div>
-      <div id="playground">
-        <div className="mx-auto max-w-6xl px-6 pt-16">
-          <SectionTitle>{lang === "fr" ? "Playground technique" : "Engineering playground"}</SectionTitle>
-          <p className="-mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-            {lang === "fr"
-              ? "Un aperçu interactif de ma façon de travailler avec les environnements cloud, les conteneurs et les outils de livraison."
-              : "An interactive glimpse into how I work with cloud environments, containers and delivery tooling."}
-          </p>
-        </div>
-        <DevOpsTerminal />
-      </div>
-      <div id="experience">
-        <Experience />
-      </div>
-      <div id="skills">
-        <Skills />
-      </div>
-      <div id="about">
-        <About />
-      </div>
-      <EngineeringBlueprint />
-      <HealthTechFlow />
-      <div id="education">
-        <Education />
-      </div>
-      <div id="certificates">
-        <Certificates />
-      </div>
-      <div id="volunteering">
-        <Volunteering />
-      </div>
-      <div id="contact">
-        <Contact />
-      </div>
-      <Footer />
+            {/* Cartes secondaires */}
+            <div className="grid gap-6 md:grid-cols-3">
+              {secondaryProjects.map((project, idx) => (
+                <Reveal key={project.name} delayMs={idx * 60}>
+                  <article className="group flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-md">
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-medium text-accent">{project.category}</p>
+                          <h3 className="mt-1 text-lg font-bold tracking-tight text-foreground">
+                            {project.name}
+                          </h3>
+                        </div>
+                        {project.link && (
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Voir ${project.name} sur GitHub`}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
+                          >
+                            GitHub
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
 
-      {/* Scroll to top button */}
-      <AnimatePresence>
-        {showScrollTop && (
-          <motion.button
-            onClick={scrollToTop}
-            aria-label="Retour en haut"
-            className="fixed bottom-24 lg:bottom-8 right-5 sm:right-8 w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors shadow-xl z-30"
-            initial={{ opacity: 0, y: 20, scale: 0.8 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.8 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ duration: 0.3 }}
-          >
-            <ArrowUp size={20} />
-          </motion.button>
-        )}
-      </AnimatePresence>
+                      {project.image ? (
+                        <div className="overflow-hidden rounded-lg border border-border bg-surface-muted">
+                          <Image
+                            src={project.image}
+                            alt={project.imageAlt ?? project.name}
+                            width={640}
+                            height={360}
+                            sizes="(min-width: 768px) 360px, 100vw"
+                            unoptimized
+                            className="h-40 w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      ) : project.placeholderNote ? (
+                        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background/70 px-4 text-center">
+                          <ImageIcon className="h-5 w-5 text-muted-foreground/60" aria-hidden="true" />
+                          <span className="text-xs text-muted-foreground">
+                            {project.placeholderNote}
+                          </span>
+                        </div>
+                      ) : null}
 
-      {/* Floating Mobile Navigation Dock */}
-      <MobileNavDock
-        activeSection={activeSection}
-        onOpenCommandMenu={() => setCommandMenuOpen(true)}
-        onOpenPdfViewer={() => setPdfViewerOpen(true)}
-      />
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {project.summary}
+                      </p>
 
-      {/* Resume PDF Viewer Modal */}
-      <PdfViewerModal
-        isOpen={pdfViewerOpen}
-        onClose={() => setPdfViewerOpen(false)}
-      />
+                      <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
+                        <p>
+                          <span className="font-semibold text-foreground">Problématique : </span>
+                          {project.problem}
+                        </p>
+                        <p>
+                          <span className="font-semibold text-foreground">Contribution : </span>
+                          {project.contribution}
+                        </p>
+                      </div>
+                    </div>
 
-      {/* Command Palette Modal (Cmd+K) */}
-      <CommandMenu open={commandMenuOpen} setOpen={setCommandMenuOpen} />
+                    <ul
+                      className="mt-5 flex flex-wrap gap-1.5 border-t border-border pt-4"
+                      aria-label={`Technologies de ${project.name}`}
+                    >
+                      {project.technologies.map((tech) => (
+                        <li
+                          key={tech}
+                          className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground"
+                        >
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Expériences — Timeline */}
+        <section id="experience" aria-labelledby="experience-title" className="border-b border-border py-16 sm:py-20">
+          <Reveal>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+                Parcours
+              </p>
+              <h2 id="experience-title" className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Expériences professionnelles
+              </h2>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 border-l border-border pl-6 sm:pl-8">
+            <div className="space-y-10">
+              {experiences.map((exp, index) => (
+                <Reveal key={exp.company} delayMs={index * 60}>
+                  <article className="relative">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-background sm:-left-[37px] ${
+                        index === 0 ? "bg-accent" : "bg-border"
+                      }`}
+                    />
+                    <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+                        <div>
+                          <h3 className="text-lg font-bold tracking-tight text-foreground">
+                            {exp.company}
+                            {exp.context && (
+                              <span className="font-normal text-muted-foreground"> — {exp.context}</span>
+                            )}
+                          </h3>
+                          <p className="text-sm font-medium text-accent">{exp.role}</p>
+                        </div>
+                        <p className="shrink-0 text-sm text-muted-foreground">
+                          {exp.location} · {exp.period}
+                        </p>
+                      </div>
+
+                      <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+                        {exp.responsibilities.map((task) => (
+                          <li key={task}>{task}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Compétences */}
+        <section id="competences" aria-labelledby="competences-title" className="border-b border-border py-16 sm:py-20">
+          <Reveal>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+                Stack technique
+              </p>
+              <h2 id="competences-title" className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Compétences
+              </h2>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {skills.map((group, idx) => (
+              <Reveal key={group.category} delayMs={idx * 50}>
+                <div className="h-full rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+                    {group.category}
+                  </h3>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* À propos & Formation */}
+        <section id="apropos" aria-labelledby="apropos-title" className="border-b border-border py-16 sm:py-20">
+          <div className="grid gap-12 lg:grid-cols-12">
+            {/* À propos */}
+            <Reveal className="lg:col-span-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+                  Profil
+                </p>
+                <h2 id="apropos-title" className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  À propos
+                </h2>
+                <div className="mt-5 space-y-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {about.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+
+                <div className="mt-8 rounded-xl border border-border bg-surface p-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                    Langues
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {languages.map((lang) => (
+                      <li key={lang.name} className="flex items-center justify-between">
+                        <span className="font-medium text-foreground">{lang.name}</span>
+                        <span className="text-muted-foreground">{lang.level}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Formation et certifications */}
+            <Reveal delayMs={80} className="lg:col-span-7">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+                  Académique
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  Formation & certifications
+                </h2>
+
+                <div className="mt-6 border-l border-border pl-6">
+                  <ul className="space-y-6">
+                    {education.map((edu, index) => (
+                      <li key={edu.degree} className="relative">
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-background ${
+                            index === 0 ? "bg-accent" : "bg-border"
+                          }`}
+                        />
+                        <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                          <div>
+                            <h3 className="text-base font-semibold text-foreground">{edu.degree}</h3>
+                            <p className="text-sm text-muted-foreground">{edu.school}</p>
+                          </div>
+                          <span className="shrink-0 text-sm text-muted-foreground">{edu.period}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8 rounded-xl border border-border bg-surface p-6">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                    Formations complémentaires (Coursera)
+                  </h3>
+                  <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+                    {certifications.map((cert) => (
+                      <li key={cert}>{cert}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section id="contact" aria-labelledby="contact-title" className="py-16 sm:py-20">
+          <Reveal>
+            <div className="rounded-2xl border border-border bg-surface p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:p-10">
+              <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div className="max-w-xl space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+                    Contact
+                  </p>
+                  <h2 id="contact-title" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    {contact.cta}
+                  </h2>
+                  <p className="text-sm text-muted-foreground sm:text-base">
+                    Disponible pour échanger autour d’un poste en développement Full Stack ou d’un projet logiciel.
+                  </p>
+                </div>
+
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="inline-flex w-fit items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  Envoyer un email
+                </a>
+              </div>
+
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <li>
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="flex h-full items-center gap-3 rounded-lg border border-border bg-background p-4 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span className="truncate">{contact.email}</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`tel:${contact.phoneHref}`}
+                    className="flex h-full items-center gap-3 rounded-lg border border-border bg-background p-4 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span>{contact.phoneDisplay}</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={contact.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-full items-center justify-between gap-3 rounded-lg border border-border bg-background p-4 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Linkedin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                      LinkedIn
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={contact.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-full items-center justify-between gap-3 rounded-lg border border-border bg-background p-4 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Github className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                      GitHub
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <div className="flex h-full items-center gap-3 rounded-lg border border-border bg-background p-4 text-sm font-medium text-foreground">
+                    <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span>{contact.location}</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </Reveal>
+        </section>
       </main>
-    </>
+
+      <footer className="border-t border-border bg-surface/60 py-8 text-xs text-muted-foreground">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-5 sm:flex-row sm:px-8 lg:px-12">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-medium text-foreground">© {new Date().getFullYear()} {header.name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{header.degree}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="#projets" className="transition-colors hover:text-foreground">
+              Projets
+            </a>
+            <a href="#experience" className="transition-colors hover:text-foreground">
+              Expérience
+            </a>
+            <a href={contact.github} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-accent">
+              GitHub
+            </a>
+            <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-accent">
+              LinkedIn
+            </a>
+            <a
+              href="#"
+              aria-label="Retour en haut de la page"
+              className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-accent"
+            >
+              Haut de page
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
   )
 }
