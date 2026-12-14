@@ -121,7 +121,7 @@ export const cvData = {
       context: "Plateforme Mikhamdina",
       role: "Développeur Web Full Stack — Stage",
       location: "Marrakech",
-      period: "Juillet 2025 à septembre 2025",
+      period: "Juillet 2025 à août 2025",
       responsibilities: [
         "Développement du frontend de la plateforme Mikhamdina avec React et Next.js : intégration des maquettes UI/UX, composants réutilisables et gestion de l’état.",
         "Consommation d’API Node.js / MongoDB et travail collaboratif sous GitFlow.",
@@ -131,7 +131,7 @@ export const cvData = {
       company: "Phone Dreams",
       role: "Développeur Logiciel Java — Stage",
       location: "Marrakech",
-      period: "Juillet 2024 à septembre 2024",
+      period: "Juillet 2024 à août 2024",
       responsibilities: [
         "Développement d’une application desktop de gestion des clients et de suivi commercial en Java SE (Swing), connectée à une base MySQL.",
       ],
