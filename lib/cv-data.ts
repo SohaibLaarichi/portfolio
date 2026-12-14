@@ -42,7 +42,7 @@ export const cvData = {
     city: "Casablanca / Marrakech",
     availability: "Disponible immédiatement — CDI",
     photo: "/moi-portrait.webp",
-    cvUrl: "/CV_Sohaib_LaarichiFR.pdf",
+    cvUrl: "/sohaibLaarichiCV.pdf",
   },
   about: [
     "Issu d’un parcours progressif alliant infrastructure systèmes et réseaux (BTS) et génie logiciel (Licence puis diplôme d’Ingénieur d’État à l’EMSI en 2026), j’aborde le développement web avec une vision complète de l’architecture applicative.",

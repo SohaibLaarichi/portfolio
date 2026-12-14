@@ -88,7 +88,7 @@ export function PortfolioNav({ cvUrl }: { cvUrl: string }) {
         <div className="flex items-center gap-2">
           <a
             href={cvUrl}
-            download="CV_Sohaib_LaarichiFR.pdf"
+            download="sohaibLaarichiCV.pdf"
             className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />

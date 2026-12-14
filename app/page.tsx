@@ -90,7 +90,7 @@ export default function Home() {
                   </a>
                   <a
                     href={header.cvUrl}
-                    download="CV_Sohaib_LaarichiFR.pdf"
+                    download="sohaibLaarichiCV.pdf"
                     className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-accent/40 hover:text-accent active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
